@@ -3,7 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
-const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+const notFoundHandler = require('./middleware/notFoundHandler');
+const errorHandler = require('./middleware/errorHandler');
 
 // Register event listeners once at server startup
 require('./listeners/reminderListener');

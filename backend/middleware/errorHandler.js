@@ -1,10 +1,3 @@
-const notFoundHandler = (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-};
-
 const errorHandler = (err, req, res, next) => {
   if (err.name === 'ValidationError') {
     const messages = Object.values(err.errors).map((e) => e.message);
@@ -16,7 +9,8 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (err.code === 11000) {
-    const duplicateField = Object.keys(err.keyPattern || err.keyValue || {})[0] || 'Field';
+    const duplicateField =
+      Object.keys(err.keyPattern || err.keyValue || {})[0] || 'Field';
     return res.status(409).json({
       success: false,
       message: `${duplicateField} already exists.`,
@@ -37,4 +31,4 @@ const errorHandler = (err, req, res, next) => {
   });
 };
 
-module.exports = { notFoundHandler, errorHandler };
+module.exports = errorHandler;
