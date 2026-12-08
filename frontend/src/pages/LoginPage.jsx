@@ -64,6 +64,18 @@ function LoginPage() {
         <section className="hero-panel">
           <div>
             <span className="hero-badge">MediSlot Multi-Speciality Clinic</span>
+            <div className="hero-media">
+              <img
+                src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000"
+                alt="MediSlot specialist physician"
+                onError={(e) => {
+                  e.currentTarget.parentElement.style.display = 'none';
+                }}
+              />
+              <div className="hero-media-caption">
+                Trusted Specialists · Instant Slot Confirmation
+              </div>
+            </div>
             <h1 className="hero-title">
               Book clinic & video consultations without slot clashes.
             </h1>

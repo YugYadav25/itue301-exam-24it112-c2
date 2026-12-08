@@ -1,4 +1,15 @@
 const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err);
+  }
+
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      message: 'Malformed JSON request body.',
+    });
+  }
+
   if (err.name === 'ValidationError') {
     const messages = Object.values(err.errors).map((e) => e.message);
     return res.status(400).json({
@@ -9,8 +20,14 @@ const errorHandler = (err, req, res, next) => {
   }
 
   if (err.code === 11000) {
-    const duplicateField =
-      Object.keys(err.keyPattern || err.keyValue || {})[0] || 'Field';
+    const keyPattern = err.keyPattern || err.keyValue || {};
+    if (keyPattern.doctorId && keyPattern.date && keyPattern.timeSlot) {
+      return res.status(409).json({
+        success: false,
+        message: 'This time slot is already booked for the selected doctor.',
+      });
+    }
+    const duplicateField = Object.keys(keyPattern)[0] || 'Field';
     return res.status(409).json({
       success: false,
       message: `${duplicateField} already exists.`,

@@ -206,7 +206,7 @@ function BookAppointmentPage() {
               </div>
 
               <div className="form-group">
-                <label>Time Slot</label>
+                <span className="field-label">Time Slot</span>
                 <div className="slot-grid" role="group" aria-label="Time slots">
                   {TIME_SLOTS.map((slot) => {
                     const past = isSlotPast(date, slot);
@@ -234,7 +234,7 @@ function BookAppointmentPage() {
               </div>
 
               <div className="form-group">
-                <label>Visit Type</label>
+                <span className="field-label">Visit Type</span>
                 <div className="visit-toggle" role="group" aria-label="Visit type">
                   <button
                     type="button"
@@ -272,6 +272,15 @@ function BookAppointmentPage() {
           </div>
 
           <aside className="card">
+            <div className="summary-banner">
+              <img
+                src="https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&w=1200&q=80"
+                alt="Medical consultation equipment"
+                onError={(e) => {
+                  e.currentTarget.parentElement.style.display = 'none';
+                }}
+              />
+            </div>
             <h2 className="card-title">Booking Summary</h2>
             <p className="card-description">
               Review your selections before confirming.

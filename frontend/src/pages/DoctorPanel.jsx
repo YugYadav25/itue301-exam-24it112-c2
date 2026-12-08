@@ -1,24 +1,35 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 
 function DoctorPanel() {
-  const { token } = useAuth();
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [doctors, setDoctors] = useState([]);
   const [appointmentId, setAppointmentId] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
     const loadDoctors = async () => {
       try {
         const data = await apiRequest('/doctors');
-        setDoctors(data.doctors || []);
+        if (active) {
+          setDoctors(data.doctors || []);
+        }
       } catch (err) {
-        setError(err.message || 'Unable to load doctors.');
+        if (active) {
+          setError(err.message || 'Unable to load doctors.');
+        }
       }
     };
     loadDoctors();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleToggleAvailability = async (doctorId) => {
@@ -39,6 +50,11 @@ function DoctorPanel() {
         }.`
       );
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
       setError(err.message || 'Failed to update availability.');
     }
   };
@@ -58,6 +74,11 @@ function DoctorPanel() {
       );
       setAppointmentId('');
     } catch (err) {
+      if (err.status === 401) {
+        logout();
+        navigate('/');
+        return;
+      }
       setError(err.message || 'Failed to advance appointment status.');
     }
   };
@@ -72,6 +93,23 @@ function DoctorPanel() {
           <p className="page-subtitle">
             Manage patient consultation progress and specialist availability.
           </p>
+        </div>
+      </div>
+
+      <div className="clinic-strip">
+        <img
+          src="https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&q=80&w=1000"
+          alt="Attending clinician"
+          className="clinic-strip-thumb"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+        <div>
+          <div className="clinic-strip-title">Clinician Operations Console</div>
+          <div className="clinic-strip-sub">
+            Update patient consultation status and keep live doctor availability synced.
+          </div>
         </div>
       </div>
 

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const {
   ALLOWED_TIME_SLOTS,
   ALLOWED_VISIT_TYPES,
+  STATUS_SEQUENCE,
   ALL_STATUSES,
 } = require('../utils/constants');
 
@@ -59,7 +60,14 @@ const appointmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-appointmentSchema.index({ doctorId: 1, date: 1, timeSlot: 1 });
+// Enforce uniqueness on active (non-cancelled) bookings to prevent concurrent slot-clash races
+appointmentSchema.index(
+  { doctorId: 1, date: 1, timeSlot: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { status: { $in: STATUS_SEQUENCE } },
+  }
+);
 appointmentSchema.index({ patientId: 1, date: -1 });
 
 module.exports = mongoose.model('Appointment', appointmentSchema);

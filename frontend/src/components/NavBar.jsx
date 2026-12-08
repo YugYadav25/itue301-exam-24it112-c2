@@ -26,9 +26,7 @@ function NavBar() {
           to={token ? (role === 'doctor' ? '/doctor' : '/my-appointments') : '/'}
           className="navbar-brand"
         >
-          <span className="brand-mark" aria-hidden="true">
-            +
-          </span>
+          <img src="/logo.svg" alt="MediSlot logo" className="brand-logo" />
           <span>MediSlot</span>
         </Link>
 

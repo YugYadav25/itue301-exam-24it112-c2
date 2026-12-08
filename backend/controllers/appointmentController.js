@@ -10,7 +10,7 @@ const generateAppointmentNo = () => {
 
 const bookAppointment = async (req, res, next) => {
   try {
-    const { doctorId, timeSlot, visitType = 'in-person' } = req.body;
+    const { doctorId, timeSlot, visitType = 'in-person' } = req.body || {};
     const normalizedDate = req.normalizedDate || normalizeDateUTC(req.body.date);
 
     const doctor = await Doctor.findById(doctorId);

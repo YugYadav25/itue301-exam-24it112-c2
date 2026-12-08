@@ -96,6 +96,23 @@ function MyAppointmentsPage() {
         </Link>
       </div>
 
+      <div className="clinic-strip">
+        <img
+          src="https://images.unsplash.com/photo-1666886573553-453e9cdbd967?auto=format&fit=crop&w=900&q=80"
+          alt="Doctor ready for consultation"
+          className="clinic-strip-thumb"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+        />
+        <div>
+          <div className="clinic-strip-title">MediSlot Patient Care Desk</div>
+          <div className="clinic-strip-sub">
+            Morning clinic hours: 09:00 – 12:30 · Video consultations include a 20% fee discount.
+          </div>
+        </div>
+      </div>
+
       {!loading && !error && (
         <div className="stats-grid">
           <div className="stat-card">

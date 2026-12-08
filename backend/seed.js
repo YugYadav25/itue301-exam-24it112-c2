@@ -71,6 +71,7 @@ const seedDatabase = async () => {
     console.log('Seeded sample patient user: patient@medislot.com / Patient@123');
 
     await Appointment.deleteMany({});
+    await Appointment.syncIndexes();
     const today = normalizeDateUTC(new Date());
     const tomorrow = new Date(today.getTime() + 24 * 60 * 60 * 1000);
     const dayAfter = new Date(today.getTime() + 2 * 24 * 60 * 60 * 1000);
