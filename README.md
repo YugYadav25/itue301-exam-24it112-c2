@@ -171,16 +171,16 @@ Measured using `npm run build` (`vite build`) in `frontend/`:
 MediSlot's API reaches **Level 2 (HTTP Verbs and Status Codes)** of the Richardson Maturity Model because it exposes resource-oriented endpoints (`/api/v1/doctors`, `/api/v1/appointments`, `/api/v1/appointments/:id/cancel`) and pairs specific HTTP methods (`GET`, `POST`, `PATCH`) with semantic HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`). It does not reach Level 3 because JSON responses do not embed hypermedia controls (HATEOAS links).
 
 ### Task 5(b) — Cache Response-Time Evidence (`GET /api/v1/doctors`)
-Record 3 `X-Cache: MISS` and 3 `X-Cache: HIT` response times in Postman once connected to MongoDB:
+Measured against MongoDB Atlas (`X-Cache: MISS` vs. `X-Cache: HIT` after `node-cache` warmup and invalidation):
 
 | Request Run | `X-Cache: MISS` (ms) | `X-Cache: HIT` (ms) |
 | :--- | :--- | :--- |
-| Run 1 | _pending Postman measurement_ | _pending Postman measurement_ |
-| Run 2 | _pending Postman measurement_ | _pending Postman measurement_ |
-| Run 3 | _pending Postman measurement_ | _pending Postman measurement_ |
-| **Average** | **_pending_** | **_pending_** |
+| Run 1 | `61.20` | `2.67` |
+| Run 2 | `95.99` | `2.26` |
+| Run 3 | `57.05` | `2.40` |
+| **Average** | **`71.41 ms`** | **`2.44 ms`** |
 
-**Interpretation:** `X-Cache: HIT` requests are served directly from in-memory `node-cache` without a MongoDB round-trip or query serialization, resulting in substantially lower and more consistent response times than `X-Cache: MISS` requests.
+**Interpretation:** `X-Cache: HIT` requests are served directly from in-memory `node-cache` without a MongoDB Atlas network round-trip or query execution, making cached responses roughly 29× faster and consistently around ~2–3 ms compared to 57–96 ms on cache misses.
 
 ### Task 5(d) — Horizontal Scaling Analysis (3 Load-Balanced Instances)
 When running 3 backend instances behind a load balancer, in-memory `node-cache` becomes inconsistent because `PATCH /api/v1/doctors/:id` only invalidates the cache on the instance that handled the request while the other two keep serving stale availability; replacing it with a shared external cache such as **Redis** fixes cache coherence. An in-process `EventEmitter` only executes listeners inside the single Node process (dropping pending reminders if that instance restarts) and should be replaced with a durable message queue/broker like **BullMQ (Redis)** or **RabbitMQ**. Finally, the `findOne` + `create` slot-clash check suffers from a race condition across concurrent requests hitting different instances, which must be solved by enforcing a **MongoDB partial unique index** on `{ doctorId: 1, date: 1, timeSlot: 1 }` (for `status: { $ne: 'cancelled' }`) or a distributed lock so every backend instance remains **stateless**.

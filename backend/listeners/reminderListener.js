@@ -6,7 +6,7 @@ appointmentEvents.on(
     try {
       const startTime = new Date().toISOString();
       console.log(
-        `[REMINDER] start | ${startTime} | Preparing SMS for ${appointmentNo} (Dr. ${doctorName}, ${date} at ${timeSlot})`
+        `[REMINDER] start | ${startTime} | Preparing SMS for ${appointmentNo} (${doctorName}, ${date} at ${timeSlot})`
       );
 
       await new Promise((resolve) => setTimeout(resolve, 2000));
