@@ -24,10 +24,18 @@ const validateAppointment = (req, res, next) => {
   }
 
   const now = new Date();
-  const todayUTC = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
+  const todayLocalMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate()
   );
-  if (normalizedDate < todayUTC) {
+  const selectedLocalMidnight = new Date(
+    normalizedDate.getUTCFullYear(),
+    normalizedDate.getUTCMonth(),
+    normalizedDate.getUTCDate()
+  );
+
+  if (selectedLocalMidnight < todayLocalMidnight) {
     return res.status(400).json({
       success: false,
       message: 'Appointment date cannot be in the past.',
@@ -38,6 +46,25 @@ const validateAppointment = (req, res, next) => {
     return res.status(400).json({
       success: false,
       message: `timeSlot must be one of: ${ALLOWED_TIME_SLOTS.join(', ')}`,
+    });
+  }
+
+  const [slotHour, slotMinute] = timeSlot.split(':').map(Number);
+  const slotDateTime = new Date(
+    normalizedDate.getUTCFullYear(),
+    normalizedDate.getUTCMonth(),
+    normalizedDate.getUTCDate(),
+    slotHour,
+    slotMinute,
+    0,
+    0
+  );
+
+  if (slotDateTime <= now) {
+    return res.status(400).json({
+      success: false,
+      message:
+        'Selected time slot has already passed. Please choose an upcoming time slot or future date.',
     });
   }
 

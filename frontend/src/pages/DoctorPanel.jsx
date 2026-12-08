@@ -62,33 +62,70 @@ function DoctorPanel() {
     }
   };
 
+  const availableCount = doctors.filter((d) => d.isAvailable).length;
+
   return (
     <div className="container">
-      <h2 style={{ marginBottom: '1rem' }}>Doctor Panel</h2>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Doctor Panel</h1>
+          <p className="page-subtitle">
+            Manage patient consultation progress and specialist availability.
+          </p>
+        </div>
+      </div>
+
+      <div className="stats-grid">
+        <div className="stat-card">
+          <div className="stat-label">Total Specialists</div>
+          <div className="stat-value">{doctors.length}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Available Now</div>
+          <div className="stat-value">{availableCount}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Unavailable</div>
+          <div className="stat-value">{doctors.length - availableCount}</div>
+        </div>
+      </div>
 
       {error && <div className="alert alert-error">{error}</div>}
       {message && <div className="alert alert-success">{message}</div>}
 
       <div className="card">
-        <h3 style={{ marginBottom: '0.75rem' }}>Appointment Status Updates</h3>
-        <p style={{ marginBottom: '1rem', color: '#475569', fontSize: '0.92rem' }}>
-          Move patient appointments forward through the consultation workflow:{' '}
-          <strong>booked → checked-in → in-consultation → completed</strong>.
+        <h2 className="card-title">Appointment Status Updates</h2>
+        <p className="card-description">
+          Advance an appointment strictly forward through the clinical workflow:
         </p>
 
-        <form onSubmit={handleAdvanceStatus} style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <div className="workflow-steps">
+          <span className="workflow-step">booked</span>
+          <span className="workflow-arrow">→</span>
+          <span className="workflow-step">checked-in</span>
+          <span className="workflow-arrow">→</span>
+          <span className="workflow-step">in-consultation</span>
+          <span className="workflow-arrow">→</span>
+          <span className="workflow-step">completed</span>
+        </div>
+
+        <form
+          onSubmit={handleAdvanceStatus}
+          style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}
+        >
           <input
             type="text"
             value={appointmentId}
             onChange={(e) => setAppointmentId(e.target.value)}
-            placeholder="Enter Appointment ID (_id)"
+            placeholder="Paste Appointment MongoDB _id"
             required
             style={{
               flex: 1,
-              minWidth: '220px',
-              padding: '0.55rem 0.75rem',
-              border: '1px solid #cbd5e1',
+              minWidth: '240px',
+              padding: '0.62rem 0.85rem',
+              border: '1px solid var(--border-strong)',
               borderRadius: '6px',
+              fontSize: '0.94rem',
             }}
           />
           <button type="submit" className="btn btn-primary">
@@ -98,19 +135,30 @@ function DoctorPanel() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginBottom: '0.75rem' }}>Doctor Availability</h3>
+        <h2 className="card-title">Specialist Availability</h2>
+        <p className="card-description">
+          Toggling availability clears the cached doctor list so patients see live updates.
+        </p>
+
         {doctors.map((doc) => (
           <div key={doc._id} className="doctor-row">
             <div>
-              <strong>{doc.name}</strong> ({doc.specialization}) — ₹
+              <strong>{doc.name}</strong> · {doc.specialization} · ₹
               {doc.consultationFee}
+              <span
+                className={`availability-pill ${
+                  doc.isAvailable ? 'available' : 'unavailable'
+                }`}
+              >
+                {doc.isAvailable ? 'Available' : 'Unavailable'}
+              </span>
             </div>
             <button
               type="button"
-              className={`btn ${doc.isAvailable ? 'btn-primary' : 'btn-secondary'}`}
+              className={`btn ${doc.isAvailable ? 'btn-outline' : 'btn-primary'}`}
               onClick={() => handleToggleAvailability(doc._id)}
             >
-              {doc.isAvailable ? 'Available (Toggle)' : 'Unavailable (Toggle)'}
+              {doc.isAvailable ? 'Mark Unavailable' : 'Mark Available'}
             </button>
           </div>
         ))}

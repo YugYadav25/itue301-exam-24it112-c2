@@ -164,8 +164,8 @@ Measured using `npm run build` (`vite build`) in `frontend/`:
 
 | Build Configuration | Main JS Bundle File | Main JS Bundle Size | Gzipped Size | Separate Lazy Chunk |
 | :--- | :--- | :--- | :--- | :--- |
-| Before lazy loading (eager import of `DoctorPanel`) | `dist/assets/index-1wzVWvik.js` | `177.85 kB` | `57.34 kB` | None |
-| After lazy loading (`React.lazy` + `Suspense` for `DoctorPanel`) | `dist/assets/index-DRZAW733.js` | `176.81 kB` | `57.29 kB` | `dist/assets/DoctorPanel-BTlfchJj.js` (`2.38 kB`, gzip `1.09 kB`) |
+| Before lazy loading (eager import of `DoctorPanel`) | `dist/assets/index-Dbu3hwsB.js` | `186.37 kB` | `59.07 kB` | None |
+| After lazy loading (`React.lazy` + `Suspense` for `DoctorPanel`) | `dist/assets/index-nIdASfro.js` | `184.85 kB` | `59.22 kB` | `dist/assets/DoctorPanel-EUetGWQ2.js` (`3.80 kB`, gzip `1.30 kB`) |
 
 ### Task 3 — Richardson Maturity Model Level
 MediSlot's API reaches **Level 2 (HTTP Verbs and Status Codes)** of the Richardson Maturity Model because it exposes resource-oriented endpoints (`/api/v1/doctors`, `/api/v1/appointments`, `/api/v1/appointments/:id/cancel`) and pairs specific HTTP methods (`GET`, `POST`, `PATCH`) with semantic HTTP status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`). It does not reach Level 3 because JSON responses do not embed hypermedia controls (HATEOAS links).

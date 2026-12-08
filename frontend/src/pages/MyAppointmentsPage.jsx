@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppointmentCard from '../components/AppointmentCard';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
@@ -77,9 +77,41 @@ function MyAppointmentsPage() {
       (visitTypeFilter === 'All' || a.visitType === visitTypeFilter)
   );
 
+  const upcomingCount = appointments.filter(
+    (a) => a.status === 'booked' || a.status === 'checked-in'
+  ).length;
+  const completedCount = appointments.filter((a) => a.status === 'completed').length;
+
   return (
     <div className="container">
-      <h2 style={{ marginBottom: '1rem' }}>My Appointments</h2>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">My Appointments</h1>
+          <p className="page-subtitle">
+            Track upcoming consultations, filter visits, or cancel booked slots.
+          </p>
+        </div>
+        <Link to="/book" className="btn btn-primary">
+          + Book New Appointment
+        </Link>
+      </div>
+
+      {!loading && !error && (
+        <div className="stats-grid">
+          <div className="stat-card">
+            <div className="stat-label">Total Bookings</div>
+            <div className="stat-value">{appointments.length}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Upcoming / Active</div>
+            <div className="stat-value">{upcomingCount}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Completed Visits</div>
+            <div className="stat-value">{completedCount}</div>
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="filters-bar">
@@ -111,15 +143,30 @@ function MyAppointmentsPage() {
               <option value="video">video</option>
             </select>
           </div>
+
+          <div className="filter-count">
+            Showing {filteredAppointments.length} of {appointments.length}
+          </div>
         </div>
       </div>
 
-      {loading && <p>Loading your appointments...</p>}
+      {loading && (
+        <div className="card state-card">
+          <div className="spinner" />
+          <p>Loading your appointments...</p>
+        </div>
+      )}
+
       {error && <div className="alert alert-error">{error}</div>}
 
       {!loading && !error && filteredAppointments.length === 0 && (
-        <div className="card">
-          <p>No appointments found matching the selected filters.</p>
+        <div className="card state-card">
+          <p style={{ marginBottom: '0.75rem' }}>
+            No appointments found matching the selected filters.
+          </p>
+          <Link to="/book" className="btn btn-primary">
+            Book an Appointment
+          </Link>
         </div>
       )}
 

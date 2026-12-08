@@ -37,7 +37,10 @@ function App() {
               <Suspense
                 fallback={
                   <div className="container">
-                    <div className="card">Loading doctor tools…</div>
+                    <div className="card state-card">
+                      <div className="spinner" />
+                      <p>Loading doctor tools…</p>
+                    </div>
                   </div>
                 }
               >

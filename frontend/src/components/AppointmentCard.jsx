@@ -3,7 +3,7 @@ const STATUS_COLORS = {
   'checked-in': { backgroundColor: '#ccfbf1', color: '#0f766e' },
   'in-consultation': { backgroundColor: '#ffedd5', color: '#c2410c' },
   completed: { backgroundColor: '#dcfce7', color: '#15803d' },
-  cancelled: { backgroundColor: '#f3f4f6', color: '#4b5563' },
+  cancelled: { backgroundColor: '#f1f5f9', color: '#475569' },
 };
 
 function formatDateDDMMYYYY(value) {
@@ -14,6 +14,17 @@ function formatDateDDMMYYYY(value) {
   const month = String(parsed.getUTCMonth() + 1).padStart(2, '0');
   const year = parsed.getUTCFullYear();
   return `${day}/${month}/${year}`;
+}
+
+function getInitials(name) {
+  return String(name || 'DR')
+    .replace(/^Dr\.?\s*/i, '')
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 function AppointmentCard({
@@ -29,45 +40,58 @@ function AppointmentCard({
   const badgeStyle = STATUS_COLORS[status] || STATUS_COLORS.booked;
 
   return (
-    <div className="appointment-card">
+    <article className="appointment-card">
       <div className="appointment-header">
-        <strong>#{appointmentNo}</strong>
+        <span className="appointment-no">#{appointmentNo}</span>
         <span className="pill-badge" style={badgeStyle}>
           {status}
         </span>
       </div>
 
-      <div>
-        <strong>Doctor:</strong> {doctorName}
-      </div>
-
-      <div>
-        <strong>Date:</strong> {formatDateDDMMYYYY(date)} | <strong>Slot:</strong>{' '}
-        {timeSlot}
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <span>
-          <strong>Visit:</strong> {visitType}
+      <div className="appointment-doctor">
+        <span className="doctor-initials" aria-hidden="true">
+          {getInitials(doctorName)}
         </span>
-        {visitType === 'video' && <span className="video-tag">VIDEO</span>}
+        <div>
+          <div className="doctor-name">{doctorName}</div>
+        </div>
       </div>
 
-      <div>
-        <strong>Fee:</strong> ₹{fee}
+      <div className="appointment-meta">
+        <div>
+          <span className="meta-label">Date</span>
+          <span className="meta-value">{formatDateDDMMYYYY(date)}</span>
+        </div>
+        <div>
+          <span className="meta-label">Time Slot</span>
+          <span className="meta-value">{timeSlot}</span>
+        </div>
+        <div style={{ gridColumn: '1 / -1' }}>
+          <span className="meta-label">Visit Type</span>
+          <div className="visit-row">
+            <span className="meta-value">{visitType}</span>
+            {visitType === 'video' && <span className="video-tag">VIDEO</span>}
+          </div>
+        </div>
       </div>
 
-      {status === 'booked' && onCancel && (
-        <button
-          type="button"
-          className="btn btn-danger"
-          onClick={() => onCancel(appointmentNo)}
-          style={{ marginTop: '0.35rem' }}
-        >
-          Cancel
-        </button>
-      )}
-    </div>
+      <div className="appointment-footer">
+        <div>
+          <span className="meta-label">Consultation Fee</span>
+          <span className="fee-amount">₹{fee}</span>
+        </div>
+
+        {status === 'booked' && onCancel && (
+          <button
+            type="button"
+            className="btn btn-danger"
+            onClick={() => onCancel(appointmentNo)}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
+    </article>
   );
 }
 
